@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Test - Booking System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background: #45a049;
+        }
+        
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .debug {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+            margin-top: 10px;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .status {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Login Test</h1>
+            <p>Booking System Authentication Test</p>
+        </div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" value="admin" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" value="admin123" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="service">Service</label>
+                <input type="text" id="service" value="Meeting Room" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="people">Number of People</label>
+                <input type="number" id="people" value="5" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="notes">Notes</label>
+                <input type="text" id="notes" value="Test booking">
+            </div>
+            
+            <button type="submit" class="btn" id="submitBtn">Login & Create Booking</button>
+        </form>
+        
+        <div class="result" id="result"></div>
+        <div class="debug" id="debug"></div>
+        
+        <div class="actions">
+            <button type="button" class="btn-secondary" id="testToken">Test Token</button>
+            <button type="button" class="btn-secondary" id="testLogin">Test Login Only</button>
+            <button type="button" class="btn-secondary" id="testCreate">Create Booking Only</button>
+            <button type="button" class="btn-secondary" id="clear">Clear</button>
+        </div>
+        
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentToken = null;
+        let currentUser = null;
+
+        // DOM elements
+        const resultDiv = document.getElementById('result');
+        const debugDiv = document.getElementById('debug');
+        const statusDiv = document.getElementById('status');
+        const loginForm = document.getElementById('loginForm');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Utility functions
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            debugDiv.innerHTML += `[${timestamp}] [${type.toUpperCase()}] ${message}\n`;
+            debugDiv.scrollTop = debugDiv.scrollHeight;
+        }
+
+        function showResult(message, isSuccess = true) {
+            resultDiv.className = `result ${isSuccess ? 'success' : 'error'}`;
+            resultDiv.textContent = message;
+            statusDiv.textContent = isSuccess ? '✅ Success' : '❌ Failed';
+        }
+
+        function setLoading(loading) {
+            submitBtn.disabled = loading;
+            submitBtn.textContent = loading ? 'Processing...' : 'Login & Create Booking';
+        }
+
+        // Test token verification
+        document.getElementById('testToken').addEventListener('click', async () => {
+            const token = currentToken;
+            if (!token) {
+                showResult('No token to test', false);
+                return;
+            }
+
+            log(`Testing token: ${token.substring(0, 50)}...`);
+            
+            try {
+                const response = await fetch('/api/maker/bookings', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                log(`Token test response: ${response.status}`);
+                
+                if (response.ok) {
+                    showResult(`Token is valid! Found ${data.bookings?.length || 0} bookings`, true);
+                } else {
+                    showResult(`Token invalid: ${data.error}`, false);
+                }
+            } catch (error) {
+                log(`Token test error: ${error.message}`, 'error');
+                showResult(`Token test failed: ${error.message}`, false);
+            }
+        });
+
+        // Test login only
+        document.getElementById('testLogin').addEventListener('click', async () => {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showResult('Please enter username and password', false);
+                return;
+            }
+
+            log(`Testing login with: ${username} / ${password}`);
+            setLoading(true);
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+                log(`Login response: ${response.status}`);
+                
+                if (response.ok) {
+                    currentToken = data.token;
+                    currentUser = data.user;
+                    showResult(`Login successful! User: ${data.user.username}`, true);
+                    statusDiv.textContent = `Logged in as ${data.user.role}`;
+                } else {
+                    showResult(`Login failed: ${data.error}`, false);
+                }
+            } catch (error) {
+                log(`Login error: ${error.message}`, 'error');
+                showResult(`Login failed: ${error.message}`, false);
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // Test create booking only
+        document.getElementById('testCreate').addEventListener('click', async () => {
+            const token = currentToken;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const service = document.getElementById('service').value;
+            const people = document.getElementById('people').value;
+            const notes = document.getElementById('notes').value;
+            
+            if (!token) {
+                showResult('Please login first', false);
+                return;
+            }
+
+            if (!username || !password || !service || !people) {
+                showResult('Please fill all fields', false);
+                return;
+            }
+
+            const bookingData = {
+                tanggal: new Date().toISOString().split('T')[0],
+                layanan: service,
+                jumlah: parseInt(people),
+                catatan: notes
+            };
+
+            log(`Creating booking: ${JSON.stringify(bookingData)}`);
+            setLoading(true);
+
+            try {
+                const response = await fetch('/api/maker/bookings', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(bookingData)
+                });
+
+                const data = await response.json();
+                log(`Create booking response: ${response.status}`);
+                
+                if (response.ok) {
+                    showResult(`Booking created! ID: ${data.booking.id}`, true);
+                } else {
+                    showResult(`Booking failed: ${data.error}`, false);
+                }
+            } catch (error) {
+                log(`Create booking error: ${error.message}`, 'error');
+                showResult(`Create booking failed: ${error.message}`, false);
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // Clear
+        document.getElementById('clear').addEventListener('click', () => {
+            resultDiv.innerHTML = '';
+            debugDiv.innerHTML = '';
+            statusDiv.textContent = '';
+            currentToken = null;
+            currentUser = null;
+        });
+
+        // Main form submission
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const service = document.getElementById('service').value;
+            const people = document.getElementById('people').value;
+            const notes = document.getElementById('notes').value;
+            
+            if (!username || !password) {
+                showResult('Please enter username and password', false);
+                return;
+            }
+
+            const bookingData = {
+                tanggal: new Date().toISOString().split('T')[0],
+                layanan: service,
+                jumlah: parseInt(people),
+                catatan: notes
+            };
+
+            log(`Submitting form: ${JSON.stringify(bookingData)}`);
+            setLoading(true);
+
+            try {
+                // First login
+                const loginResponse = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const loginData = await loginResponse.json();
+                
+                if (!loginResponse.ok) {
+                    throw new Error(loginData.error || 'Login failed');
+                }
+
+                // Then create booking
+                const token = loginData.token;
+                const bookingResponse = await fetch('/api/maker/bookings', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(bookingData)
+                });
+
+                const bookingData = await bookingResponse.json();
+                
+                if (bookingResponse.ok) {
+                    currentToken = token;
+                    currentUser = loginData.user;
+                    showResult(`Login & Booking successful! Booking ID: ${bookingData.booking.id}`, true);
+                    statusDiv.textContent = `Logged in as ${loginData.user.role}`;
+                } else {
+                    throw new Error(bookingData.error || 'Booking creation failed');
+                }
+            } catch (error) {
+                log(`Form submission error: ${error.message}`, 'error');
+                showResult(`Error: ${error.message}`, false);
+            } finally {
+                setLoading(false);
+            }
+        });
+    </script>
+</body>
+</html>
